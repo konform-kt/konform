@@ -4,8 +4,7 @@ import io.konform.validation.Constraint
 import io.konform.validation.ValidationBuilder
 import kotlin.jvm.JvmName
 
-private fun Iterable<*>.hasItemAt(index: Int): Boolean =
-    if (this is Collection<*>) size > index else asSequence().drop(index).any()
+private fun Iterable<*>.hasItemAt(index: Int): Boolean = if (this is Collection<*>) size > index else asSequence().drop(index).any()
 
 public fun <T : Iterable<*>> ValidationBuilder<T>.minItems(minSize: Int): Constraint<T> =
     constrain("must have at least $minSize items") { minSize <= 0 || it.hasItemAt(minSize - 1) }
