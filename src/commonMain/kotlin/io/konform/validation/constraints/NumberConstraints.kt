@@ -3,14 +3,14 @@ package io.konform.validation.constraints
 import io.konform.validation.Constraint
 import io.konform.validation.ValidationBuilder
 import kotlin.jvm.JvmName
-import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 public fun <T : Number> ValidationBuilder<T>.multipleOf(factor: Number): Constraint<T> {
     val factorAsDouble = factor.toDouble()
     require(factorAsDouble > 0) { "multipleOf requires the factor to be strictly larger than 0" }
     return constrain("must be a multiple of '$factor'") {
         val division = it.toDouble() / factorAsDouble
-        division.compareTo(division.roundToInt()) == 0
+        division.compareTo(division.roundToLong()) == 0
     }
 }
 

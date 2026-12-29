@@ -130,6 +130,17 @@ class ConstraintsTest {
     }
 
     @Test
+    fun multipleOfConstraintWithLargeValues() {
+        val validation = Validation<Long> { multipleOf(1) }
+        // Quotients that exceed Int range must still be recognised as whole multiples.
+        assertEquals<ValidationResult<Long>>(Valid(3_000_000_000L), validation(3_000_000_000L))
+
+        val tens = Validation<Long> { multipleOf(10) }
+        assertEquals<ValidationResult<Long>>(Valid(10_000_000_000L), tens(10_000_000_000L))
+        assertEquals(1, countFieldsWithErrors(tens(10_000_000_001L)))
+    }
+
+    @Test
     fun maximumConstraint() {
         assertEquals(
             Valid<Int>(10),
