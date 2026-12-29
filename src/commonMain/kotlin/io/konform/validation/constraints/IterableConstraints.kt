@@ -19,7 +19,7 @@ public fun <T> ValidationBuilder<Array<T>>.maxItems(maxSize: Int): Constraint<Ar
     constrain("must have at most $maxSize items") { it.count() <= maxSize }
 
 public fun <T : Iterable<*>> ValidationBuilder<T>.uniqueItems(unique: Boolean = true): Constraint<T> =
-    constrain("all items must be unique") { !unique || it.distinct().count() == it.count() }
+    constrain("all items must be unique") { !unique || it.all(HashSet<Any?>()::add) }
 
 @JvmName("arrayUniqueItems")
 public fun <T> ValidationBuilder<Array<T>>.uniqueItems(unique: Boolean = true): Constraint<Array<T>> =
