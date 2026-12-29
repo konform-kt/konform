@@ -14,4 +14,27 @@ class IterableConstraintsTest {
         assertIs<Valid<*>>(validation(sequenceOf(1, 2).constrainOnce().asIterable()))
         assertIs<Invalid>(validation(sequenceOf(1, 1).constrainOnce().asIterable()))
     }
+
+    @Test
+    fun minItemsStopsAtTheLowerBound() {
+        val validation = Validation<Iterable<Int>> { minItems(2) }
+
+        assertIs<Valid<*>>(validation(twoItemsWithUnreadableTail()))
+        assertIs<Invalid>(validation(sequenceOf(1).asIterable()))
+    }
+
+    @Test
+    fun maxItemsStopsAtTheFirstExcessItem() {
+        val validation = Validation<Iterable<Int>> { maxItems(1) }
+
+        assertIs<Invalid>(validation(twoItemsWithUnreadableTail()))
+        assertIs<Valid<*>>(validation(sequenceOf(1).asIterable()))
+    }
+
+    private fun twoItemsWithUnreadableTail(): Iterable<Int> =
+        sequence {
+            yield(1)
+            yield(2)
+            error("Read past the decisive item")
+        }.asIterable()
 }
