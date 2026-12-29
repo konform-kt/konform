@@ -422,6 +422,11 @@ class ConstraintsTest {
 
         assertEquals(1, countFieldsWithErrors(validation(emptyList())))
 
+        val iterableValidation = Validation<Iterable<Int>> { minItems(2) }
+
+        twoItemsWithUnreadableTail().let { assertEquals(Valid(it), iterableValidation(it)) }
+        assertEquals(1, countFieldsWithErrors(iterableValidation(sequenceOf(1).asIterable())))
+
         val arrayValidation = Validation<Array<String>> { minItems(1) }
 
         arrayOf("a", "b").let { assertEquals(Valid(it), arrayValidation(it)) }
@@ -447,6 +452,11 @@ class ConstraintsTest {
         assertEquals(Valid(listOf("a")), validation(listOf("a")))
 
         assertEquals(1, countFieldsWithErrors(validation(listOf("a", "b"))))
+
+        val iterableValidation = Validation<Iterable<Int>> { maxItems(1) }
+
+        sequenceOf(1).asIterable().let { assertEquals(Valid(it), iterableValidation(it)) }
+        assertEquals(1, countFieldsWithErrors(iterableValidation(twoItemsWithUnreadableTail())))
 
         val arrayValidation = Validation<Array<String>> { maxItems(1) }
 
@@ -499,6 +509,11 @@ class ConstraintsTest {
 
         assertEquals(1, countFieldsWithErrors(validation(listOf("a", "a"))))
 
+        val iterableValidation = Validation<Iterable<Int>> { uniqueItems() }
+
+        sequenceOf(1, 2).constrainOnce().asIterable().let { assertEquals(Valid(it), iterableValidation(it)) }
+        assertEquals(1, countFieldsWithErrors(iterableValidation(sequenceOf(1, 1).constrainOnce().asIterable())))
+
         val arrayValidation = Validation<Array<String>> { uniqueItems(true) }
 
         emptyArray<String>().let { assertEquals(Valid(it), arrayValidation(it)) }
@@ -509,4 +524,11 @@ class ConstraintsTest {
 
         assertEquals("all items must be unique", validation(listOf("a", "a")).get()[0])
     }
+
+    private fun twoItemsWithUnreadableTail(): Iterable<Int> =
+        sequence {
+            yield(1)
+            yield(2)
+            error("Read past the decisive item")
+        }.asIterable()
 }
